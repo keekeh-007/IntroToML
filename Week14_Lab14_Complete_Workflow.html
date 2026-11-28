@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lab 14 – Complete Student Success Workflow</title><style>body{font-family:Arial,Helvetica,sans-serif;line-height:1.65;background:#f5f7fa;color:#1f2937;margin:0}.container{max-width:980px;margin:30px auto;background:white;padding:40px;border-radius:10px;box-shadow:0 2px 10px #0001}h1,h2,h3{color:#123b63}h1{border-bottom:4px solid #123b63;padding-bottom:10px}h2{margin-top:30px;border-bottom:1px solid #cbd5e1;padding-bottom:5px}.meta{background:#eef4fb;border-left:5px solid #123b63;padding:15px}.note{background:#fff7ed;border-left:5px solid #d97706;padding:14px}.question{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;margin:10px 0}.submission{background:#f5f3ff;border-left:5px solid #7c3aed;padding:14px}pre{background:#111827;color:#f9fafb;padding:17px;overflow:auto;border-radius:8px}pre code{color:inherit;background:transparent}code{background:#eef2f7;padding:2px 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#eef4fb}li{margin:5px 0}</style></head><body><main class="container"><h1>Lab 14 – Complete Student Success Workflow</h1><div class="note"><b>Google Colab:</b> Go to colab.research.google.com → New notebook. For each step, click + Code, paste the code, and press Shift+Enter. For written questions, click + Text and type your answer. Run all cells before submitting. These datasets are fictional examples created for learning.</div><p class="meta"><b>15 points.</b> Follow each step, then answer the written questions in Text cells.</p><h2>1. Import tools</h2><p>These tools organize data, handle missing values, fit a tree, and evaluate it.</p><pre><code>import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report</code></pre><h2>2. Create a fictional dataset</h2><p>Expected: 20 rows, one missing Practice_Questions and one missing Attendance.</p><pre><code>df = pd.DataFrame({
+ &quot;Hours_Studied&quot;: [1,2,3,4,5,6,7,8,9,10,11,12,2,4,6,8,10,12,3,5],
+ &quot;Practice_Questions&quot;: [2,4,5,8,9,12,14,15,18,20,22,24,3,7,11,16,19,23,4,10],
+ &quot;Attendance&quot;: [60,65,70,75,80,82,85,88,90,92,94,96,62,72,83,87,91,97,68,79],
+ &quot;Passed&quot;: [0,0,0,0,0,1,1,1,1,1,1,1,0,0,1,1,1,1,0,0]
+})
+df.loc[4,&quot;Practice_Questions&quot;] = None
+df.loc[13,&quot;Attendance&quot;] = None
+print(df.head())
+print(&quot;Missing values:&quot;)
+print(df.isna().sum())</code></pre><h2>3. Identify X and y</h2><p>X has three numerical features; y is Passed.</p><pre><code>X = df[[&quot;Hours_Studied&quot;, &quot;Practice_Questions&quot;, &quot;Attendance&quot;]]
+y = df[&quot;Passed&quot;]
+print(&quot;Features:&quot;, X.columns.tolist())
+print(&quot;Target:&quot;, y.name)</code></pre><h2>4. Split the data</h2><p>Expected: Training: 14 Testing: 6.</p><pre><code>X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.30, random_state=42, stratify=y
+)
+print(&quot;Training:&quot;, len(X_train), &quot;Testing:&quot;, len(X_test))</code></pre><h2>5. Build a safe preprocessing pipeline</h2><p>The imputer learns medians from training data only, then the tree is trained.</p><pre><code>pipeline = Pipeline([
+    (&quot;fill_missing&quot;, SimpleImputer(strategy=&quot;median&quot;)),
+    (&quot;classifier&quot;, DecisionTreeClassifier(max_depth=3, random_state=42))
+])
+pipeline.fit(X_train, y_train)
+print(&quot;Model trained&quot;)</code></pre><h2>6. Predict and compare</h2><p>The comparison has six test rows; each prediction is 0 or 1.</p><pre><code>predictions = pipeline.predict(X_test)
+comparison = pd.DataFrame({&quot;Actual&quot;: y_test.to_numpy(), &quot;Predicted&quot;: predictions})
+print(comparison.to_string(index=False))</code></pre><h2>7. Evaluate the model</h2><p>Use test metrics to discuss strengths and errors; these are not guarantees for real students.</p><pre><code>print(&quot;Accuracy:&quot;, round(accuracy_score(y_test, predictions), 3))
+print(&quot;Confusion matrix (0,1):&quot;)
+print(confusion_matrix(y_test, predictions, labels=[0,1]))
+print(classification_report(y_test, predictions, zero_division=0))</code></pre><h2>8. Predict one new fictional example</h2><p>A 1 predicts Pass; a 0 predicts Fail. Prediction does not prove causation.</p><pre><code>new_student = pd.DataFrame({
+    &quot;Hours_Studied&quot;: [7],
+    &quot;Practice_Questions&quot;: [14],
+    &quot;Attendance&quot;: [86]
+})
+print(&quot;Predicted class:&quot;, pipeline.predict(new_student)[0])</code></pre><h2>Written Questions</h2><div class="question"><b>Question 1.</b> State the prediction question in one sentence.<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 2.</b> Which column is the target label?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 3.</b> List all three input features.<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 4.</b> Which two columns contain missing values?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 5.</b> Why should you inspect missing values before modeling?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 6.</b> What percentage of data is reserved for testing?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 7.</b> Why is the imputer placed inside the pipeline?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 8.</b> What does max_depth=3 control?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 9.</b> What was the model test accuracy?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 10.</b> How many test examples were classified incorrectly?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 11.</b> What does a false positive mean in this example?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 12.</b> What was the predicted class for the new fictional student?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 13.</b> Give one limitation of this small fictional dataset.<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 14.</b> Why should a prediction not be treated as proof of causation?<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="question"><b>Question 15.</b> Describe one improvement you would test with more data.<p><i>Answer in a Google Colab Text cell.</i></p></div><div class="submission"><b>Submission:</b> File → Download → Download .ipynb. Name the file <code>LastName_FirstName_Lab14.ipynb</code>. Upload the notebook to Blackboard. All code cells must have been run and all written answers must appear in Text cells. Screenshots are not required.</div></main></body></html>

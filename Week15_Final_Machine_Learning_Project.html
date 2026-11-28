@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week 15 – Final Machine Learning Project</title><style>body{font:16px/1.65 Arial,sans-serif;background:#f5f7fa;color:#243247;margin:0}main{max-width:980px;margin:28px auto;background:white;padding:clamp(18px,4vw,40px);border-radius:12px}h1,h2,h3{color:#123b63}h2{border-bottom:1px solid #ccd5df;padding-bottom:8px;margin-top:32px}pre{background:#142235;color:white;padding:18px;overflow:auto;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd5df;padding:10px;text-align:left}th{background:#eaf1f9}.note{background:#eef4fb;padding:16px;border-left:5px solid #123b63}.think{background:#f0fdf4;padding:16px;border-left:5px solid #2f855a}label{display:block;padding:5px}button{padding:8px 14px;cursor:pointer}a{color:#125c9c}@media print{body{background:white}main{margin:0;padding:0}pre{white-space:pre-wrap}button{display:none}}</style></head><body><main><h1>Week 15 – Final Machine Learning Project</h1><div class="note">CYAI 1471 – Introduction to Machine Learning<br>Individual project • 60 points • Due Sunday, December 6, 2026 • Google Colab (.ipynb)</div><p>Apply the complete machine learning workflow to a problem of your choice. You are not expected to build an advanced AI application. Demonstrate that you understand your data, model, results and limitations.</p>
+<h2>Learning objectives and preparation</h2>
+<p>Identify a problem, explore and prepare data, select features and an algorithm, train a model, evaluate predictions or clusters, visualize results and explain limitations. Review Labs 10–14, the Week 15 PowerPoint and textbook chapters 21–26, 30, 33–34. Read the rubric before starting.</p>
+<h2>Step 1 – Select a project topic</h2>
+<p>Choose a real-world problem in cybersecurity, education, business, healthcare, sports or another area. You may propose your own topic.</p>
+<table><tr><th>Topic</th><th>Objective</th><th>Suggested algorithm</th></tr><tr><td>Student performance</td><td>Predict final grade</td><td>Linear Regression</td></tr><tr><td>Student success</td><td>Predict pass/fail</td><td>Logistic Regression</td></tr><tr><td>Cybersecurity</td><td>Classify suspicious network activity</td><td>Decision Tree</td></tr><tr><td>Email security</td><td>Classify spam</td><td>Logistic Regression</td></tr><tr><td>Login security</td><td>Classify suspicious logins</td><td>Decision Tree</td></tr><tr><td>Customer segmentation</td><td>Group purchasing behavior</td><td>k-Means</td></tr><tr><td>Housing or vehicle prices</td><td>Predict price</td><td>Linear Regression</td></tr><tr><td>Employee training</td><td>Predict pass/fail</td><td>kNN</td></tr><tr><td>Network traffic</td><td>Group similar connections</td><td>k-Means</td></tr><tr><td>Online shopping</td><td>Predict purchase</td><td>Decision Tree</td></tr><tr><td>Flower classification</td><td>Predict species</td><td>kNN</td></tr></table>
+<h2>Step 2 – Select an algorithm</h2>
+<p>Implement at least one algorithm. You do not need to use all five.</p>
+<table><tr><th>Goal</th><th>Algorithm</th></tr><tr><td>Predict a numerical value</td><td>Linear Regression</td></tr><tr><td>Predict a category such as yes/no</td><td>Logistic Regression</td></tr><tr><td>Classify using similar examples</td><td>kNN</td></tr><tr><td>Group unlabeled observations</td><td>k-Means</td></tr><tr><td>Classify using decision rules</td><td>Decision Tree</td></tr></table>
+<h2>Step 3 – Create your notebook</h2>
+<p>Open <a href="https://colab.research.google.com/">Google Colab</a> and create a notebook named <strong>LastName_FirstName_FinalProject.ipynb</strong>. Include your name, course, project title, algorithm and submission date in a Text cell. Use headings and separate Code and Text cells.</p>
+<h2>Step 4 – Describe your problem</h2>
+<div class="think"><strong>Text cell:</strong> What problem are you solving? Why did you choose it? What information will the model analyze? What will it predict or discover? How could it be useful?</div>
+<p>Example: classify login attempts as normal or suspicious using failed login counts, login time and connection characteristics. Explain your objective in your own words.</p>
+<h2>Step 5 – Obtain your dataset</h2>
+<p>Use a public dataset, scikit-learn dataset, CSV or a clearly identified synthetic dataset. Include at least 50 records (100 recommended), two meaningful input features and a target for supervised learning. Do not use confidential or personally identifiable records.</p>
+<p>Resources: <a href="https://www.kaggle.com/datasets">Kaggle</a> · <a href="https://archive.ics.uci.edu/">UCI</a> · <a href="https://datasetsearch.research.google.com/">Google Dataset Search</a> · <a href="https://scikit-learn.org/stable/datasets.html">scikit-learn</a> · <a href="https://data.gov/">Data.gov</a></p>
+<div class="think"><strong>Text cell:</strong> Identify the dataset name, source, and whether it is real or synthetic.</div>
+<h2>Step 6 – Import and explore your dataset</h2>
+<pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv(&quot;dataset.csv&quot;)
+display(df.head())
+print(df.shape)
+df.info()
+display(df.describe())
+print(df.isnull().sum())
+print(df.duplicated().sum())</code></pre>
+<p>Upload your CSV to Colab and replace the filename. These commands show sample records, dimensions, types, statistics, missing values and duplicate counts.</p>
+<div class="think"><strong>Text cell:</strong> How many rows and columns are there? What do the important columns mean? What types, missing values, duplicates and patterns did you find?</div>
+<h2>Step 7 – Clean and prepare your data</h2>
+<p>Handle missing values, duplicates, unnecessary columns and categorical values as appropriate. Do not remove valid repeated observations blindly. Fit learned preprocessing only on training data for supervised learning.</p>
+<pre><code># Example only: use if appropriate for your dataset
+df = df.drop_duplicates()
+df = df.dropna()</code></pre>
+<div class="think"><strong>Text cell:</strong> Explain each change and why it is needed. If no cleaning is needed, explain how you verified that.</div>
+<h2>Step 8 – Identify features and target</h2>
+<pre><code>X = df[[&quot;Study_Hours&quot;, &quot;Attendance&quot;]]
+y = df[&quot;Final_Grade&quot;]</code></pre>
+<p>Replace these example columns with your own. X contains inputs; y contains the value or category to predict. For k-Means, select X only. Avoid features that reveal the target or would not be available at prediction time.</p>
+<div class="think"><strong>Text cell:</strong> Why did you select these features and target?</div>
+<h2>Step 9 – Prepare training and testing data</h2>
+<pre><code>from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42
+)</code></pre>
+<p>Train on 80% and evaluate on the remaining 20%. For classification, consider stratify=y if class sizes permit. For kNN, scale using a pipeline or fit the scaler on training data only. For k-Means, a supervised split is not required.</p>
+<h2>Step 10 – Build and train your model</h2>
+<p>Choose only the code example matching your algorithm. Examples assume numeric, prepared features.</p>
+<h3>Linear Regression</h3>
+<pre><code>from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X_train, y_train)</code></pre>
+<h3>Logistic Regression</h3>
+<pre><code>from sklearn.linear_model import LogisticRegression
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)</code></pre>
+<h3>kNN</h3>
+<pre><code>from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
+model.fit(X_train, y_train)</code></pre>
+<h3>Decision Tree</h3>
+<pre><code>from sklearn.tree import DecisionTreeClassifier
+model = DecisionTreeClassifier(max_depth=4, random_state=42)
+model.fit(X_train, y_train)</code></pre>
+<h3>k-Means</h3>
+<pre><code>from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+model = KMeans(n_clusters=3, random_state=42, n_init=10)
+clusters = model.fit_predict(X_scaled)</code></pre>
+<div class="think"><strong>Text cell:</strong> Which algorithm did you choose and why? Is it supervised or unsupervised? What happens during training?</div>
+<h2>Step 11 – Make predictions or identify clusters</h2>
+<p>For supervised learning:</p>
+<pre><code>predictions = model.predict(X_test)
+results = pd.DataFrame({&quot;Actual&quot;: y_test.to_numpy(),
+                        &quot;Predicted&quot;: predictions})
+display(results.head(10))</code></pre>
+<p>For clustering:</p>
+<pre><code>df[&quot;Cluster&quot;] = clusters
+display(df.head(10))</code></pre>
+<div class="think"><strong>Text cell:</strong> Explain what the results represent and how they relate to your objective.</div>
+<h2>Step 12 – Evaluate model performance</h2>
+<h3>Classification</h3>
+<pre><code>from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+print(&quot;Accuracy:&quot;, accuracy_score(y_test, predictions))
+print(confusion_matrix(y_test, predictions))
+print(classification_report(y_test, predictions, zero_division=0))</code></pre>
+<div class="think"><strong>Text cell:</strong> What percentage was correct? What does the confusion matrix show? What errors occurred? What do precision and recall mean?</div>
+<h3>Regression</h3>
+<pre><code>from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+print(&quot;MAE:&quot;, mean_absolute_error(y_test, predictions))
+print(&quot;MSE:&quot;, mean_squared_error(y_test, predictions))
+print(&quot;R-squared:&quot;, r2_score(y_test, predictions))</code></pre>
+<div class="think"><strong>Text cell:</strong> How close were predictions? What does MAE represent? What does R-squared indicate? How could predictions improve?</div>
+<h3>Clustering</h3>
+<pre><code>from sklearn.metrics import silhouette_score
+print(df[&quot;Cluster&quot;].value_counts())
+print(model.cluster_centers_)
+if 2 &lt;= len(set(clusters)) &lt; len(clusters):
+    print(&quot;Silhouette:&quot;, silhouette_score(X_scaled, clusters))</code></pre>
+<div class="think"><strong>Text cell:</strong> How many clusters exist? What characteristics do they share? Are they meaningful? What does silhouette suggest?</div>
+<p>Cluster centers above are in scaled units. Do not use classification accuracy for k-Means. Your grade depends on correct evaluation and explanation, not merely a high score.</p>
+<h2>Step 13 – Create visualizations</h2>
+<p>Include at least two meaningful charts, such as histograms, scatter plots, confusion matrices, decision tree diagrams, actual versus predicted plots or cluster plots. Label axes and provide titles.</p>
+<pre><code>df.select_dtypes(include=&quot;number&quot;).hist(figsize=(10, 6))
+plt.tight_layout()
+plt.show()</code></pre>
+<div class="think"><strong>Text cell:</strong> Below each chart, explain what it shows, the patterns you observe and how it relates to your project.</div>
+<h2>Step 14 – Final conclusion and reflection</h2>
+<div class="think"><strong>Text cell:</strong> Write 150–250 words in your own words. Discuss the objective, algorithm, key results, performance, challenges, limitations, improvements, real-world applications and what you learned.</div>
+<h2>Grading rubric</h2>
+<table><tr><th>Category</th><th>Requirements</th><th>Points</th></tr><tr><td>Introduction</td><td>Problem, objective and application</td><td>5</td></tr><tr><td>Dataset and exploration</td><td>Source, exploration and explanation</td><td>10</td></tr><tr><td>Cleaning and preparation</td><td>Cleaning, features and preparation</td><td>10</td></tr><tr><td>Model selection and training</td><td>Appropriate model, training and predictions/clusters</td><td>15</td></tr><tr><td>Evaluation and visualizations</td><td>Appropriate metrics and two meaningful charts</td><td>10</td></tr><tr><td>Results and conclusion</td><td>Interpretation, limitations, improvements and reflection</td><td>10</td></tr><tr><td>Total</td><td></td><td>60</td></tr></table>
+<h2>Academic integrity and AI usage</h2>
+<p>Use course materials, documentation and AI assistance subject to course academic integrity rules. Do not copy an entire project or submit code you cannot explain. Verify code, disclose external resources and AI tools, and write explanations in your own words. Your instructor may ask you to explain your work.</p>
+<h2>Final submission checklist</h2>
+<p id="progress" aria-live="polite">0 of 16 complete</p>
+<label><input type="checkbox" class="task"> Name and project title</label>
+<label><input type="checkbox" class="task"> Problem and objective</label>
+<label><input type="checkbox" class="task"> Dataset and source</label>
+<label><input type="checkbox" class="task"> Data exploration</label>
+<label><input type="checkbox" class="task"> Cleaning and preparation</label>
+<label><input type="checkbox" class="task"> Features and target if applicable</label>
+<label><input type="checkbox" class="task"> Model selection and training</label>
+<label><input type="checkbox" class="task"> Predictions or clusters</label>
+<label><input type="checkbox" class="task"> Appropriate evaluation</label>
+<label><input type="checkbox" class="task"> Two visualizations</label>
+<label><input type="checkbox" class="task"> Written explanations in Text cells</label>
+<label><input type="checkbox" class="task"> Final conclusion</label>
+<label><input type="checkbox" class="task"> References and AI disclosure</label>
+<label><input type="checkbox" class="task"> All code cells executed successfully</label>
+<label><input type="checkbox" class="task"> Outputs visible</label>
+<label><input type="checkbox" class="task"> Notebook downloaded</label>
+<button type="button" onclick="document.querySelectorAll('.task').forEach(x=>x.checked=false);update()">Reset checklist</button>
+<h2>Submission instructions</h2>
+<p>In Colab select Runtime → Run all. Verify outputs and explanations. Select File → Download → Download .ipynb. Submit <strong>LastName_FirstName_FinalProject.ipynb</strong> in Blackboard. Include external CSV files or a working public link and loading instructions. Do not submit screenshots instead of the notebook.</p>
+<p><strong>Due Sunday, December 6, 2026 • 60 points.</strong> Next week: comprehensive final exam (200 points).</p>
+<script>function update(){document.getElementById("progress").textContent=document.querySelectorAll(".task:checked").length+" of 16 complete"}document.querySelectorAll(".task").forEach(x=>x.addEventListener("change",update));</script></main></body></html>
